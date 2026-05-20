@@ -1,0 +1,89 @@
+====================================================================
+normalize_features_v2.py  —  graph_ready_sampling_v2
+====================================================================
+
+  Skew after log1p — max: 3.529 (pr_to_issue_open_ratio_90d)
+  Features with |skew| > 2 after log1p: 4 (['pr_to_issue_open_ratio_90d', 'issue_to_pr_closed_ratio_90d', 'dev_time_since_last_commit', 'dev_commits_before'])
+
+--- Post-normalization verification ---
+  mean range : [-0.0072,  0.0002]  (expect ~0)
+  std  range : [0.7953,  1.0030]  (expect ~1)
+  max |skew| : 3.815  (dev_commits_before)
+  NaN after normalization : 0
+  Inf after normalization : 0
+
+  High Spearman correlations post-normalization (|r| > 0.85):
+    issues_closed_last_90d                         issues_closed_last_180d                        r=0.987
+    issue_open_90d                                 issue_open_velocity_90d                        r=0.983
+    pr_closed_last_90d                             pr_closed_last_180d                            r=0.982
+    issue_open_90d                                 issue_open_180d                                r=0.980
+    issue_open_30d                                 issue_open_velocity_30d                        r=0.979
+    tags_last_365d                                 has_prev_tag                                   r=0.973
+    pr_count_90d                                   pr_count_180d                                  r=0.973
+    issue_open_velocity_30d                        issue_open_velocity_90d                        r=0.972
+    issue_open_180d                                issue_open_velocity_90d                        r=0.971
+    issue_open_30d                                 issue_open_90d                                 r=0.966
+    days_since_prev_tag                            has_prev_tag                                   r=0.966
+    pr_open_velocity_30d                           pr_open_velocity_90d                           r=0.965
+    issue_open_90d                                 issue_open_velocity_30d                        r=0.963
+    pr_closed_last_90d                             pr_open_velocity_90d                           r=0.955
+    tags_last_180d                                 tags_last_365d                                 r=0.955
+    pr_count_30d                                   pr_count_90d                                   r=0.954
+    issue_open_30d                                 issue_open_velocity_90d                        r=0.951
+    issue_open_180d                                issue_open_velocity_30d                        r=0.946
+    issue_open_30d                                 issue_open_180d                                r=0.945
+    pr_closed_last_180d                            pr_open_velocity_90d                           r=0.940
+  Total pairs |r|>0.85: 69
+
+--- Leakage check (univariate AUC, threshold < 0.65) ---
+  Leakage check: VCC=5,911, normal=25,624
+
+  AUC ≥ 0.65 (LEAKY): 0 features
+
+  Max AUC: 0.5730  (pr_open_velocity_90d)
+
+  Top-15 AUC scores:
+    pr_open_velocity_90d                                0.5730
+    pr_open_velocity_30d                                0.5681
+    activity_since_last_tag                             0.5675
+    issue_age_median                                    0.5647
+    pr_to_issue_open_ratio_90d                          0.5630
+    pr_closed_last_90d                                  0.5583
+    pr_closed_last_180d                                 0.5570
+    pr_count_180d                                       0.5548
+    pr_count_90d                                        0.5547
+    issue_open_velocity_30d                             0.5530
+    issue_open_velocity_90d                             0.5511
+    pr_count_30d                                        0.5504
+    repo_commits_last_90d                               0.5503
+    issue_open_30d                                      0.5483
+    issue_open_90d                                      0.5482
+
+--- Final feature set (27 features) ---
+  pr_count_90d                                        AUC=0.5547
+  pr_age_median                                       AUC=0.5066
+  pr_closed_last_90d                                  AUC=0.5583
+  pr_open_velocity_90d                                AUC=0.5730
+  issue_open_90d                                      AUC=0.5482
+  issue_age_median                                    AUC=0.5647
+  issues_closed_last_90d                              AUC=0.5341
+  issue_open_velocity_90d                             AUC=0.5511
+  tags_last_365d                                      AUC=0.5146
+  avg_release_cadence_days                            AUC=0.5156
+  days_since_prev_tag                                 AUC=0.5150
+  activity_since_last_tag                             AUC=0.5675
+  pr_to_issue_open_ratio_90d                          AUC=0.5630
+  issue_to_pr_closed_ratio_90d                        AUC=0.5290
+  dev_time_since_last_commit                          AUC=0.5153
+  dev_num_repos                                       AUC=0.5229
+  dev_experience_days                                 AUC=0.5347
+  dev_commits_before                                  AUC=0.5241
+  dev_recent_commits_90d                              AUC=0.5416
+  dev_repo_commits_before                             AUC=0.5331
+  repo_commits_last_90d                               AUC=0.5503
+  repo_active_authors_90d                             AUC=0.5279
+  days_since_prev_tag_norm                            AUC=0.5096
+  dev_experience_pct_repo                             AUC=0.5271
+  has_sdlc_data                                       AUC=0.5064
+  dev_is_new_contributor                              AUC=0.5219
+  has_issue_pr_gap                                    AUC=0.5017

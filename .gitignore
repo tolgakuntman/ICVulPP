@@ -1,0 +1,46 @@
+# Data files (raw/processed)
+data/
+data_new/
+figures/
+
+# Logs
+logs/
+log/
+
+# Python cache
+__pycache__/
+**/__pycache__/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Virtualenvs
+env/
+venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Build
+build/
+dist/
+*.egg-info/
+secrets/
+
+# CSV outputs (large, generated files)
+*.csv
+# Notebooks (development only)
+scripts/GNN*
+scripts/test*
+.claude/
+data/
+docs/
+*.sh
+*.slurm
+tests/
+analysis_outputs/
+# Archived non-pipeline experiment/analysis scripts
+_archive/
+.codex/

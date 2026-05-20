@@ -1,0 +1,258 @@
+erDiagram
+    REPOSITORY ||--o{ CVE_CWE_FC_VCC : contains
+    REPOSITORY ||--o{ COMMIT : has
+
+    CVE_CWE_FC_VCC }o--|| COMMIT : "fc hash links to commit"
+    CVE_CWE_FC_VCC }o--|| COMMIT : "vcc hash links to commit"
+
+    COMMIT ||--o{ FILE_INFO : modified
+    COMMIT ||--o{ FUNCTION_INFO : modified
+    COMMIT ||--o{ HUNK_INFO : modified
+
+    COMMIT ||--o{ ISSUE_INFO : "anchors issues"
+    COMMIT ||--o{ PULL_REQUEST_INFO : "anchors pull requests"
+    COMMIT ||--o{ RELEASE_TAG : "anchors tags"
+
+    COMMIT ||--o| SDLC_FEATURES : "has sdlc features"
+
+    ISSUE_INFO ||--o{ GITHUB_LABEL : "has labels"
+
+    DEVELOPER_INFO ||--o{ COMMIT_AUTHOR : contributes
+    COMMIT_AUTHOR }o--|| COMMIT : "links to commit"
+
+    DEVELOPER_INFO ||--o{ ISSUE_INFO : "opens issues"
+    DEVELOPER_INFO ||--o{ PULL_REQUEST_INFO : "opens or closes PRs"
+
+    FILE_INFO ||--o{ OWNERSHIP_WINDOW : measured
+    DEVELOPER_INFO ||--o{ OWNERSHIP_WINDOW : "owns files"
+    COMMIT ||--o{ OWNERSHIP_WINDOW : "anchors ownership"
+
+    REPOSITORY {
+        string repo_url PK
+        string repo_name
+        string owner
+        string description
+        datetime date_created
+        datetime date_last_push
+        string homepage
+        string repo_language
+        int forks_count
+        int stars_count
+        int size
+        string topics
+        int open_issues_count
+        int total_commits
+        int contributors_count
+        int releases_count
+        int tags_count
+        datetime collecting_date
+    }
+
+    CVE_CWE_FC_VCC {
+        string cve_id PK
+        string cwe_id PK
+        string repo_url FK
+        string fc_hash FK "FK to COMMIT hash"
+        string vcc_hash FK "FK to COMMIT hash"
+    }
+
+    COMMIT {
+        string hash PK
+        string commit_type "FC or VCC"
+        string msg
+        string author
+        datetime author_date
+        string author_timezone
+        string committer
+        datetime committer_date
+        string committer_timezone
+        boolean in_main_branch
+        boolean merge
+        string parents
+        int num_lines_deleted
+        int num_lines_added
+        int num_lines_changed
+        int num_files_changed
+        float dmm_unit_size
+        float dmm_unit_complexity
+        float dmm_unit_interfacing
+        string cwe_id
+        string repo_url FK
+    }
+
+    FILE_INFO {
+        string hash FK
+        string commit_label "FC or VCC"
+        string filename
+        string old_path
+        string new_path PK
+        string change_type
+        string diff
+        string diff_parsed
+        int num_lines_added
+        int num_lines_deleted
+        string code_after
+        string code_before
+        int num_method_changed
+        int num_lines_of_code
+        float complexity
+        int token_count
+    }
+
+    FUNCTION_INFO {
+        string hash FK
+        string commit_label "FC or VCC"
+        string name
+        string filename
+        int num_lines_of_code
+        float complexity
+        int token_count
+        string parameters
+        string signature
+        int start_line
+        int end_line
+        int length
+        int top_nesting_level
+        string code
+        boolean before_change
+        string function_change_type "ADD MODIFY DELETE RENAME REFACTOR"
+        string extraction_method "fc_anchored fallback cross_file"
+    }
+
+    HUNK_INFO {
+        string hash FK
+        string commit_label "FC or VCC"
+        string name "synthetic hunk name"
+        string filename
+        int num_lines_of_code
+        float complexity
+        int token_count
+        string signature
+        int start_line
+        int end_line
+        int length
+        int top_nesting_level
+        string code
+        boolean before_change
+        string function_change_type
+        string extraction_method
+        string node_type "always hunk"
+    }
+
+    ISSUE_INFO {
+        int issue_id PK
+        string fc_hash FK
+        string vcc_hash FK
+        int opened_by_dev_id FK
+        datetime created_at
+        datetime closed_at
+        string labels
+        datetime window_since
+        datetime window_until
+        string matched_anchor "FC or VCC or both"
+    }
+
+    PULL_REQUEST_INFO {
+        int pr_id PK
+        string fc_hash FK
+        string vcc_hash FK
+        string pr_url
+        int opened_by_dev_id FK
+        int closed_by_dev_id FK
+        datetime created_at
+        datetime closed_at
+        string state
+        string title
+        datetime window_since
+        datetime window_until
+        string matched_anchor "FC or VCC or both"
+    }
+
+    RELEASE_TAG {
+        int tag_id PK
+        string tag_name
+        string fc_hash FK
+        string vcc_hash FK
+        datetime created_at
+        datetime window_since
+        datetime window_until
+        string matched_anchor "FC or VCC or both"
+    }
+
+    GITHUB_LABEL {
+        int label_id PK
+        string label_name FK "FK to issue labels"
+        string color
+        string description
+        boolean is_default
+        datetime collecting_date
+    }
+
+    DEVELOPER_INFO {
+        string dev_id PK
+        string dev_id_type "email or github_user_id"
+        int github_user_id
+        datetime first_seen_at
+        int total_commits
+        int active_weeks
+        int commits_as_committer
+        int total_issues
+        int total_pull_requests
+        string dev_id_sha256_email
+    }
+
+    COMMIT_AUTHOR {
+        string commit_hash FK
+        string role "author or committer"
+        string dev_id FK
+    }
+
+    OWNERSHIP_WINDOW {
+        string file_id PK
+        string commit_hash PK "FK to COMMIT hash"
+        string commit_label "FC or VCC"
+        string file_path PK "FK to FILE_INFO new_path"
+        int window_days PK "30 or 90 or 180 days"
+        string dev_id PK "FK to DEVELOPER_INFO dev_id"
+        string dev_email
+        float ownership_ratio
+        int lines_owned
+        int edits_in_window
+        int lines_added_in_window
+        int lines_deleted_in_window
+        int total_lines
+        int total_devs
+        datetime window_start
+        datetime window_end
+    }
+
+    SDLC_FEATURES {
+        string hash PK "FK to COMMIT hash"
+        string repo_url FK
+        datetime commit_datetime
+        int y_binary "0 is FC and 1 is VCC"
+        int has_sdlc_data "0 or 1"
+        int pr_count_30d
+        int pr_count_90d
+        int pr_count_180d
+        float pr_age_median
+        float pr_merge_or_close_rate_180d
+        float pr_to_issue_open_ratio_90d
+        int issue_open_30d
+        int issue_open_90d
+        int issue_open_180d
+        float issue_age_median
+        float issue_close_rate_180d
+        string prev_tag_name
+        datetime prev_tag_dt
+        string next_tag_name
+        datetime next_tag_dt
+        float days_since_prev_tag
+        float days_to_next_tag
+        float release_cycle_position "0 to 1 continuous"
+        int has_prev_tag
+        int has_next_tag
+        int tags_last_180d
+        float activity_since_last_tag
+        int has_issue_pr_gap
+    }

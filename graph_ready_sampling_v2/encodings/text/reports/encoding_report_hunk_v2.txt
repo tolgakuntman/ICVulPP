@@ -1,0 +1,45 @@
+============================================================
+PART 1: Hunk signatures (all-mpnet-base-v2)
+============================================================
+Loading hunk_info.csv ...
+  Total rows        : 94,764
+  Null/empty sigs   : 87,539
+  Long (>512 chars) : 0  (truncated by tokenizer)
+  Rows to encode    : 7,225
+
+Loading model: all-mpnet-base-v2
+Model loaded in 2.3s
+Encoded 7,225 hunk signatures in 2.1s  shape=(7225, 768)
+NaN values: 0
+Saved: /data/leuven/380/vsc38046/Thesis/src/text_encoding/../../graph_ready_sampling_v2/encodings/text/hunk_signature_embeddings.npy
+Saved: /data/leuven/380/vsc38046/Thesis/src/text_encoding/../../graph_ready_sampling_v2/encodings/text/hunk_signature_index.csv
+
+============================================================
+PART 2: Hunk code (GraphCodeBERT)
+============================================================
+Loading hunk_info.csv — code column ...
+  Total rows        : 94,764
+  Non-null code     : 83,101
+  Pre-truncated     : 796  (to 8000 chars)
+Loading model: microsoft/graphcodebert-base  (device: cuda)
+Encoding 83,101 hunk code rows (start_idx=0) ...
+  progress: 64/83,101  (0.1%)
+  progress: 10,112/83,101  (12.2%)
+  checkpoint saved at row 12,800/83,101
+  progress: 20,096/83,101  (24.2%)
+  checkpoint saved at row 25,600/83,101
+  progress: 30,080/83,101  (36.2%)
+  checkpoint saved at row 38,400/83,101
+  progress: 40,064/83,101  (48.2%)
+  progress: 50,112/83,101  (60.3%)
+  checkpoint saved at row 51,200/83,101
+  progress: 60,096/83,101  (72.3%)
+  checkpoint saved at row 64,000/83,101
+  progress: 70,080/83,101  (84.3%)
+  checkpoint saved at row 76,800/83,101
+  progress: 80,064/83,101  (96.3%)
+Finalizing ...
+Saved: /data/leuven/380/vsc38046/Thesis/src/text_encoding/../../graph_ready_sampling_v2/encodings/code/hunk_code_embeddings.npy  shape=(83101, 768)
+Saved: /data/leuven/380/vsc38046/Thesis/src/text_encoding/../../graph_ready_sampling_v2/encodings/code/hunk_code_index.csv  rows=83,101
+NaN values: 0
+Done.

@@ -1,0 +1,39 @@
+name: icvul++
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - git
+  - pandas
+  - numpy
+  - tqdm
+  - requests
+  - pyyaml
+  - python-dateutil
+  - matplotlib
+  - networkx
+  - tabulate
+  - jupyterlab
+  - openpyxl
+  - lxml
+  - beautifulsoup4
+  - regex
+  - tldextract
+  - seaborn
+  - pip:
+      - PyGithub
+      - gitpython
+      - pydriller
+      - nvdlib
+      - lizard
+      - radon
+      - tree_sitter
+      - pygments
+      - aiohttp
+      - torch==2.6.0+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
+      - torchvision==0.21.0+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
+      - torchaudio==2.6.0+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
+      - sentence-transformers
+      - transformers
