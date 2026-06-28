@@ -18,17 +18,20 @@ import csv
 import hashlib
 import re
 import sys
+from pathlib import Path
 import numpy as np
 import pandas as pd
 
 csv.field_size_limit(sys.maxsize)
 
-BASE = "/Users/tolgakuntman/Desktop/groupt/master thesis/ICVul++"
+# Paths — script-location relative, OS-independent.
+BASE = Path(__file__).resolve().parents[1]
+DATA = BASE / "DATA_FINAL"
 
-COMMIT_INFO_V2   = f"{BASE}/data_new/graph_ready_sampling_v2/commit_info.csv"
-COMMIT_AUTHOR_V2 = f"{BASE}/data_new/graph_ready_sampling_v2/commit_author.csv"
-DEVELOPER_INFO_V2 = f"{BASE}/data_new/graph_ready_sampling_v2/developer_info.csv"
-DEVELOPER_INFO_CLEAN = f"{BASE}/data/graph_data/developer_info_clean.csv"
+COMMIT_INFO_V2       = str(DATA / "commit_info.csv")
+COMMIT_AUTHOR_V2     = str(DATA / "commit_author.csv")
+DEVELOPER_INFO_V2    = str(DATA / "developer_info.csv")
+DEVELOPER_INFO_CLEAN = str(DATA / "graph_data" / "developer_info_clean.csv")
 
 EMAIL_RE = re.compile(r'<([^>]+)>')
 

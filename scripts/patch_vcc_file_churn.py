@@ -23,11 +23,16 @@ Environment: conda activate icvul++
 Usage
 -----
 python scripts/patch_vcc_file_churn.py \\
-    --file-info   data_new/processed_v4_fixed/file_info_full.csv \\
-    --commit-info data/graph_data/commit_info_full.csv \\
-    --output      data_new/processed_v4_fixed/file_info_full_v2.csv \\
+    --file-info   DATA_FINAL/v4/file_info_full.csv \\
+    --commit-info DATA_FINAL/graph_data/commit_info_full.csv \\
+    --output      DATA_FINAL/v4/file_info_full_v2.csv \\
     --repo-cache  /scratch/repo_cache
 """
+
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
 
 import os
 import sys

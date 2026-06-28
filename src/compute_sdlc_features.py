@@ -82,9 +82,11 @@ import pandas as pd
 # Paths
 # ---------------------------------------------------------------------------
 BASE     = Path(__file__).parent.parent
-PROC     = BASE / "data" / "processed"
-FILT     = BASE / "data" / "sdlc_filtered"
-FEAT     = BASE / "data" / "sdlc_features"
+DATA     = BASE / "DATA_FINAL"
+PROC     = DATA / "processed"
+FILT     = DATA / "sdlc_filtered"
+FEAT     = DATA / "sdlc_features"
+FEAT.mkdir(parents=True, exist_ok=True)
 
 CI_CSV   = PROC / "commit_info.csv"
 CVE_CSV  = PROC / "cve_fc_vcc_mapping.csv"

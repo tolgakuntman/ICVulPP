@@ -22,7 +22,11 @@ Output files:
 """
 
 import os
+from pathlib import Path
 import pandas as pd
+
+# Paths — script-location relative, OS-independent.
+_D = Path(__file__).resolve().parents[1] / "DATA_FINAL"
 
 LEAKED_HASHES = {
     '65000a7fd9eea62359e6d6714f17b94a99a82edd',
@@ -32,22 +36,24 @@ LEAKED_HASHES = {
     'ca432e3f0443fd6b35db62b7587f3203062b35bf',
 }
 
-MAIN_DIR    = 'data/normal_commits'
-FFMPEG_DIR  = 'data/normal_commits_ffmpeg'
-ALL_DIR     = 'data/normal_commits_all'
+MAIN_DIR    = str(_D / 'normals' / 'main')
+FFMPEG_DIR  = str(_D / 'normals' / 'ffmpeg')
+ALL_DIR     = str(_D / 'normals' / 'all')
 os.makedirs(ALL_DIR, exist_ok=True)
+(_D / 'graph_data').mkdir(parents=True, exist_ok=True)
+(_D / 'v4').mkdir(parents=True, exist_ok=True)
 
 PROD = {
-    'commits':   'data/graph_data/commit_info.csv',
-    'files':     'data_new/processed_v4_fixed/file_info_v4_merged.csv',
-    'functions': 'data_new/processed_v4_fixed/function_info_v4_merged.csv',
-    'ownership': 'data/graph_data/ownership_window.csv',
+    'commits':   str(_D / 'graph_data' / 'commit_info.csv'),
+    'files':     str(_D / 'v4' / 'file_info_v4_merged.csv'),
+    'functions': str(_D / 'v4' / 'function_info_v4_merged.csv'),
+    'ownership': str(_D / 'graph_data' / 'ownership_window.csv'),
 }
 FULL = {
-    'commits':   'data/graph_data/commit_info_full.csv',
-    'files':     'data_new/processed_v4_fixed/file_info_full.csv',
-    'functions': 'data_new/processed_v4_fixed/function_info_full.csv',
-    'ownership': 'data/graph_data/ownership_window_full.csv',
+    'commits':   str(_D / 'graph_data' / 'commit_info_full.csv'),
+    'files':     str(_D / 'v4' / 'file_info_full.csv'),
+    'functions': str(_D / 'v4' / 'function_info_full.csv'),
+    'ownership': str(_D / 'graph_data' / 'ownership_window_full.csv'),
 }
 
 def log(msg):

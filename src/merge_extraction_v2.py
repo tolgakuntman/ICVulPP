@@ -92,8 +92,9 @@ def check_chunk_status(input_dir: str, num_chunks: int):
 
 def parse_args():
     p = argparse.ArgumentParser(description="Merge per-chunk extraction outputs")
-    p.add_argument('--input-dir',  default='data_new/processed_v2')
-    p.add_argument('--output-dir', default='data_new/processed_v2')
+    _DATA = Path(__file__).resolve().parents[1] / 'DATA_FINAL' / 'normals' / 'processed_v2'
+    p.add_argument('--input-dir',  default=str(_DATA))
+    p.add_argument('--output-dir', default=str(_DATA))
     p.add_argument('--num-chunks', type=int, default=20)
     p.add_argument('--log-level',  default='INFO',
                    choices=['DEBUG', 'INFO', 'WARNING', 'ERROR'])

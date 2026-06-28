@@ -29,7 +29,7 @@ from pathlib import Path
 from sklearn.preprocessing import StandardScaler
 
 ROOT     = Path(__file__).resolve().parents[1]
-V2_OUT   = ROOT / "graph_ready_sampling_v2"           # artifact dir
+V2_OUT   = ROOT / "DATA_FINAL"                       # artifacts under DATA_FINAL
 FEAT_DIR = V2_OUT / "features"
 
 # Identifier / categorical columns — pass through unchanged, never normalize

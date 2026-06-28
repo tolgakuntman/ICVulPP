@@ -24,7 +24,7 @@ if sys.stdout.encoding != "utf-8":
     sys.stdout = open(sys.stdout.fileno(), mode="w", encoding="utf-8", buffering=1)
 
 ROOT   = os.path.join(os.path.dirname(__file__), "..", "..")
-V2_OUT = os.path.join(ROOT, "graph_ready_sampling_v2")               # encoding artifacts (this script writes only)
+V2_OUT = os.path.join(ROOT, "DATA_FINAL")               # encoding artifacts (this script writes only)
 PROC   = os.path.join(V2_OUT, "encodings", "text", "processed")
 OUT    = os.path.join(V2_OUT, "encodings", "text")
 os.makedirs(OUT, exist_ok=True)

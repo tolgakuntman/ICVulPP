@@ -18,11 +18,12 @@ Produces two clean tables for sharing with supervisor:
 import pandas as pd
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent
-V4_DIR = ROOT / "data_new" / "processed_v4_fixed"
-V2_DIR = ROOT / "data_new" / "processed"
-OUT_DIR = ROOT / "data_new" / "sharing"
-OUT_DIR.mkdir(exist_ok=True)
+ROOT    = Path(__file__).parent.parent
+DATA    = ROOT / "DATA_FINAL"
+V4_DIR  = DATA / "v4"
+V2_DIR  = DATA / "normals" / "processed_v2"
+OUT_DIR = DATA / "sharing"
+OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ── 1. function_info merge ─────────────────────────────────────────────────
 

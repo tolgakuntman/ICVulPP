@@ -36,11 +36,12 @@ from function_extraction_v4 import (
     file_columns,
 )
 
-BASE       = Path(__file__).parent.parent
-GAPFILL_CSV = BASE / 'data_new' / 'gapfill_missing_fcs.csv'
-GT_CSV      = BASE / 'data' / 'processed' / 'cve_fc_vcc_mapping.csv'
-OUT_DIR     = BASE / 'data_new' / 'processed_v4_fixed'
-GAPFILL_OUT = BASE / 'data_new' / 'processed_v4_gapfill'
+BASE        = Path(__file__).parent.parent
+DATA        = BASE / 'DATA_FINAL'
+GAPFILL_CSV = DATA / 'v4' / 'gapfill_missing_fcs.csv'
+GT_CSV      = DATA / 'processed' / 'cve_fc_vcc_mapping.csv'
+OUT_DIR     = DATA / 'v4'
+GAPFILL_OUT = DATA / 'v4' / 'gapfill'
 
 FN_MERGED   = OUT_DIR / 'function_info_v4_merged.csv'
 FI_MERGED   = OUT_DIR / 'file_info_v4_merged.csv'
@@ -128,16 +129,17 @@ def deduplicate_and_append(new_funcs, new_files, new_hunks, dry_run: bool):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--workers', type=int, default=6)
-    ap.add_argument('--repo-cache', default='/tmp/icvulpp_gapfill_cache')
+    ap.add_argument('--repo-cache', default=str(DATA / 'repo_cache'))
     ap.add_argument('--dry-run', action='store_true')
     args = ap.parse_args()
 
+    (DATA / 'logs').mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=logging.INFO,
         format='%(asctime)s %(levelname)s %(message)s',
         handlers=[
             logging.StreamHandler(),
-            logging.FileHandler(BASE / 'logs' / 'gapfill_v4.log'),
+            logging.FileHandler(DATA / 'logs' / 'gapfill_v4.log'),
         ]
     )
 
@@ -164,7 +166,8 @@ def main():
         return df
 
     os.makedirs(args.repo_cache, exist_ok=True)
-    os.makedirs(BASE / 'logs', exist_ok=True)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    GAPFILL_OUT.mkdir(parents=True, exist_ok=True)
 
     all_funcs, all_files, all_hunks = [], [], []
     total_repos = len(repos)

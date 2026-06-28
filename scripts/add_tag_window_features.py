@@ -10,11 +10,16 @@ Add before/after release tag features to final_commit_level_features_full.csv:
   has_prev_tag          — 1 if prev tag found
   has_next_tag          — 1 if next tag found
 
-VCC/FC: merged from data/sdlc_features/final_commit_level_features.csv (already computed)
-Normal: computed from data/sdlc_raw/release_tags_export.csv
+VCC/FC: merged from DATA_FINAL/sdlc_features/final_commit_level_features.csv (already computed)
+Normal: computed from DATA_FINAL/sdlc/release_tags_export.csv
 
-Output: data/graph_data/final_commit_level_features_full.csv (in-place update)
+Output: DATA_FINAL/graph_data/final_commit_level_features_full.csv (in-place update)
 """
+
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
 
 import pandas as pd
 import numpy as np
@@ -22,13 +27,13 @@ import numpy as np
 TD = lambda d: pd.Timedelta(days=d)
 
 print("Loading full features table...", flush=True)
-full = pd.read_csv('data/graph_data/final_commit_level_features_full.csv', low_memory=False)
+full = pd.read_csv('DATA_FINAL/graph_data/final_commit_level_features_full.csv', low_memory=False)
 print(f"  {len(full):,} rows", flush=True)
 
 # ── VCC/FC: pull tag window cols from sdlc_features ──────────────────────────
 print("Loading VCC/FC extended tag features...", flush=True)
 sdlc = pd.read_csv(
-    'data/sdlc_features/final_commit_level_features.csv',
+    'DATA_FINAL/sdlc_features/final_commit_level_features.csv',
     usecols=['hash', 'prev_tag_dt', 'next_tag_dt',
              'days_to_next_tag', 'release_cycle_position',
              'has_prev_tag', 'has_next_tag'],
@@ -42,7 +47,7 @@ TAG_COLS = ['prev_tag_dt', 'next_tag_dt', 'days_to_next_tag',
 # ── Normal: compute from sdlc_raw ────────────────────────────────────────────
 print("Loading raw tags for normal commits...", flush=True)
 tags_raw = pd.read_csv(
-    'data/sdlc_raw/release_tags_export.csv',
+    'DATA_FINAL/sdlc/release_tags_export.csv',
     usecols=['repository_id', 'tag_id', 'release_created_at'],
     low_memory=False,
 )
@@ -54,7 +59,7 @@ print(f"  Tags loaded for {len(tags_by_repo)} repos", flush=True)
 
 # Load normal commit info (hash, slug, anchor_dt)
 normal_ci = pd.read_csv(
-    'data/normal_commits_all/commit_info_normal_all.csv',
+    'DATA_FINAL/normals/all/commit_info_normal_all.csv',
     usecols=['hash', 'repo_url', 'author_date'],
     low_memory=False,
 )
@@ -139,7 +144,7 @@ full['has_prev_tag'] = full['has_prev_tag'].fillna(0).astype(int)
 full['has_next_tag'] = full['has_next_tag'].fillna(0).astype(int)
 
 # ── Save ─────────────────────────────────────────────────────────────────────
-out_path = 'data/graph_data/final_commit_level_features_full.csv'
+out_path = 'DATA_FINAL/graph_data/final_commit_level_features_full.csv'
 full.to_csv(out_path, index=False)
 print(f"\n→ {out_path} ({len(full):,} rows, {len(full.columns)} cols)", flush=True)
 

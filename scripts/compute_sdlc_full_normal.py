@@ -3,9 +3,9 @@
 compute_sdlc_full_normal.py
 
 Compute the FULL set of SDLC features for normal commits, matching the
-column schema of data/graph_data/final_commit_level_features.csv.
+column schema of DATA_FINAL/graph_data/final_commit_level_features.csv.
 
-Uses data/sdlc_raw/ (issues, PRs, tags indexed by owner/repo slug).
+Uses DATA_FINAL/sdlc/ (issues, PRs, tags indexed by owner/repo slug).
 
 Derived features computed (same formulas as src/compute_sdlc_features.py):
   issue_age_median        — median age of pre-anchor open issues
@@ -23,9 +23,14 @@ Derived features computed (same formulas as src/compute_sdlc_features.py):
   commit_datetime         — author_date
 
 Outputs:
-  data/normal_commits_all/commit_level_features_normal_v2.csv
-  data/graph_data/final_commit_level_features_full.csv   (rebuilt)
+  DATA_FINAL/normals/all/commit_level_features_normal_v2.csv
+  DATA_FINAL/graph_data/final_commit_level_features_full.csv   (rebuilt)
 """
+
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
 
 import pandas as pd
 import numpy as np
@@ -34,7 +39,7 @@ TD = lambda d: pd.Timedelta(days=d)
 
 print("Loading data...", flush=True)
 normal = pd.read_csv(
-    'data/normal_commits_all/commit_info_normal_all.csv',
+    'DATA_FINAL/normals/all/commit_info_normal_all.csv',
     usecols=['hash', 'repo_url', 'author_date'],
     low_memory=False,
 )
@@ -46,7 +51,7 @@ print(f"  Normal commits: {len(normal):,} across {normal['slug'].nunique()} repo
 # ── Raw SDLC ─────────────────────────────────────────────────────────────────
 print("Loading raw SDLC...", flush=True)
 issues_raw = pd.read_csv(
-    'data/sdlc_raw/issues_export.csv',
+    'DATA_FINAL/sdlc/issues_export.csv',
     usecols=['repository_id', 'issue_id', 'created_at', 'closed_at'],
     low_memory=False,
 )
@@ -55,7 +60,7 @@ issues_raw['closed_at']  = pd.to_datetime(issues_raw['closed_at'],  utc=True, er
 issues_raw = issues_raw.dropna(subset=['created_at'])
 
 prs_raw = pd.read_csv(
-    'data/sdlc_raw/pr_export_v3.csv',
+    'DATA_FINAL/sdlc/pr_export_v3.csv',
     usecols=['repository_id', 'pr_id', 'created_at', 'closed_at'],
     low_memory=False,
 )
@@ -64,7 +69,7 @@ prs_raw['closed_at']  = pd.to_datetime(prs_raw['closed_at'],  utc=True, errors='
 prs_raw = prs_raw.dropna(subset=['created_at'])
 
 tags_raw = pd.read_csv(
-    'data/sdlc_raw/release_tags_export.csv',
+    'DATA_FINAL/sdlc/release_tags_export.csv',
     usecols=['repository_id', 'tag_id', 'release_created_at'],
     low_memory=False,
 )
@@ -276,13 +281,13 @@ OUT_COLS = [
 ]
 feat_out = feat[[c for c in OUT_COLS if c in feat.columns]]
 
-out_path = 'data/normal_commits_all/commit_level_features_normal_v2.csv'
+out_path = 'DATA_FINAL/normals/all/commit_level_features_normal_v2.csv'
 feat_out.to_csv(out_path, index=False)
 print(f"\n→ {out_path} ({len(feat_out):,} rows)", flush=True)
 
 # ── Rebuild final_commit_level_features_full.csv ─────────────────────────────
 print("\nRebuilding final_commit_level_features_full.csv...", flush=True)
-vccfc = pd.read_csv('data/graph_data/final_commit_level_features.csv', low_memory=False)
+vccfc = pd.read_csv('DATA_FINAL/graph_data/final_commit_level_features.csv', low_memory=False)
 print(f"  VCC/FC: {len(vccfc):,} rows")
 
 # Align columns
@@ -292,7 +297,7 @@ for col in vccfc.columns:
         feat_out[col] = np.nan
 
 full = pd.concat([vccfc, feat_out[vccfc.columns]], ignore_index=True)
-full_path = 'data/graph_data/final_commit_level_features_full.csv'
+full_path = 'DATA_FINAL/graph_data/final_commit_level_features_full.csv'
 full.to_csv(full_path, index=False)
 print(f"→ {full_path} ({len(full):,} rows: {len(vccfc):,} VCC/FC + {len(feat_out):,} normal)", flush=True)
 

@@ -35,16 +35,16 @@ from function_extraction_v2 import (
     FunctionRecord, HunkRecord, FileRecord,
 )
 
-BASE    = Path(__file__).parent.parent
-DATA    = BASE / "data"
-DATA_V2 = DATA / "processed_v2"
+BASE      = Path(__file__).parent.parent
+DATA      = BASE / "DATA_FINAL"
+DATA_V2   = DATA / "normals"
 PROCESSED = DATA / "processed"
 
 RETRY_CSV  = DATA_V2 / "retry_commits.csv"
 FN_OUT     = DATA_V2 / "function_info_v2_merged.csv"
 FI_OUT     = DATA_V2 / "file_info_v2_merged.csv"
 HU_OUT     = DATA_V2 / "hunk_info_v2_merged.csv"
-REPO_CACHE = Path("/tmp/repo_cache_retry")
+REPO_CACHE = DATA / "repo_cache"
 
 FN_DEDUP   = ['hash', 'name', 'filename', 'before_change']
 HU_DEDUP   = ['hash', 'name', 'filename', 'before_change']
@@ -137,13 +137,15 @@ def parse_args():
 
 def main():
     args = parse_args()
+    (DATA / "logs").mkdir(parents=True, exist_ok=True)
+    DATA_V2.mkdir(parents=True, exist_ok=True)
     logging.basicConfig(
         level=getattr(logging, args.log_level),
         format="%(asctime)s [retry] %(levelname)s  %(message)s",
         handlers=[
             logging.StreamHandler(),
             logging.FileHandler(
-                str(BASE / "logs" / "extraction_retry.log"), mode='a'
+                str(DATA / "logs" / "extraction_retry.log"), mode='a'
             ),
         ]
     )

@@ -1,5 +1,6 @@
 import os
 import tempfile
+from pathlib import Path
 import pandas as pd
 
 from data_structure import commit_columns, file_columns, function_columns
@@ -12,6 +13,10 @@ import concurrent.futures
 from pydriller import Git
 import shutil
 import logging
+
+# Output dir for extraction-time tables; script-location relative.
+_PROCESSED = Path(__file__).resolve().parents[1] / "DATA_FINAL" / "processed"
+_PROCESSED.mkdir(parents=True, exist_ok=True)
 
 
 invalid_extensions = ('.txt', '.md', '.man', '.lang', '.loc', '.tex', '.texi', '.rst',
@@ -380,20 +385,20 @@ def store_data(file_info_all, function_info_all, vcc_info_list_all, commit_info_
     fc_vcc_hash_df = fc_vcc_hash_df.drop_duplicates(subset='fc_hash')
 
     # Save fc_vcc_hash data
-    fc_vcc_hash_df.to_csv('..//data/processed/fc_vcc_hash.csv', index=False)
+    fc_vcc_hash_df.to_csv(_PROCESSED / "fc_vcc_hash.csv", index=False)
     logging.info("------------------------------------------------------------------------------")
     logging.info(f"Successfully stored info to fc_vcc_hash.csv, table shape: {fc_vcc_hash_df.shape}")
 
     # Create and store commit_info data
     commit_info_df = pd.DataFrame(commit_info_all, columns=commit_columns)
     # commit_info_df = commit_info_df.drop_duplicates(subset='hash')
-    commit_info_df.to_csv('..//data/processed/commit_info.csv', index=False)
+    commit_info_df.to_csv(_PROCESSED / "commit_info.csv", index=False)
     logging.info(f"Successfully stored info to commit_info.csv, table shape: {commit_info_df.shape}")
 
     # Create and store file_info data
     file_info_df = pd.DataFrame(file_info_all, columns=file_columns)
     file_info_df = file_info_df.drop_duplicates(subset='code_after')
-    file_info_df.to_csv('..//data/processed/file_info.csv', index=False)
+    file_info_df.to_csv(_PROCESSED / "file_info.csv", index=False)
     logging.info(f"Successfully stored info to file_info.csv, table shape: {file_info_df.shape}")
 
     # Process and store function_info data
@@ -402,7 +407,7 @@ def store_data(file_info_all, function_info_all, vcc_info_list_all, commit_info_
     function_info_df = function_info_df.drop_duplicates(subset='code')
     rows_after = len(function_info_df)
     num_duplicates = total_rows - rows_after
-    function_info_df.to_csv('..//data/processed/function_info.csv', index=False)
+    function_info_df.to_csv(_PROCESSED / "function_info.csv", index=False)
     logging.info(f"Dropped duplicates with the same source code in total: {num_duplicates}")
     logging.info(f"Successfully stored info to function_info.csv, table shape: {function_info_df.shape}")
     logging.info("------------------------------------------------------------------------------")

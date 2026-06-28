@@ -26,8 +26,8 @@ import pandas as pd
 from pathlib import Path
 
 ROOT    = Path(__file__).resolve().parents[1]
-V2_DATA = ROOT / "data_new" / "graph_ready_sampling_v2"   # shipped dataset
-V2_OUT  = ROOT / "graph_ready_sampling_v2"                # artifact dir
+V2_DATA = ROOT / "DATA_FINAL"                       # shipped graph-ready CSVs at root
+V2_OUT  = ROOT / "DATA_FINAL"                       # artifacts also live under DATA_FINAL
 OUT_DIR = V2_OUT / "features"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 

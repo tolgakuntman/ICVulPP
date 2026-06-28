@@ -23,8 +23,12 @@ import csv
 import os
 from datetime import datetime, timezone
 from collections import defaultdict
+from pathlib import Path
 
-DATA_PATH = "/Users/tolgakuntman/Desktop/groupt/master thesis/ICVul++/data_new/graph_ready_sampling_v2/developer_experience.csv"
+# Script-location relative, OS-independent.
+DATA_PATH = str(
+    Path(__file__).resolve().parents[1] / "DATA_FINAL" / "dev_exp" / "developer_experience.csv"
+)
 
 
 def parse_date(s):

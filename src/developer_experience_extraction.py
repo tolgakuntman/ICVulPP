@@ -15,10 +15,10 @@ For each commit in the shard this script:
 
 Usage:
     python src/developer_experience_extraction.py \\
-        --commit-list  data_new/dev_experience_shards/shard_00_commits.csv \\
-        --commit-info  data_new/graph_ready_sampling_v2/commit_info.csv \\
-        --output-dir   data_new/dev_experience_run/job_00 \\
-        --scratch-dir  /tmp/icvul_devexp_00 \\
+        --commit-list  DATA_FINAL/dev_exp/shards/shard_00_commits.csv \\
+        --commit-info  DATA_FINAL/commit_info.csv \\
+        --output-dir   DATA_FINAL/dev_exp/jobs/job_00 \\
+        --scratch-dir  DATA_FINAL/repo_cache/devexp_00 \\
         --workers      4
 """
 
@@ -32,7 +32,12 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from pathlib import Path
 from threading import Lock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _dotenv import load_dotenv
+load_dotenv()
 
 csv.field_size_limit(sys.maxsize)
 

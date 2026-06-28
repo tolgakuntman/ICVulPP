@@ -212,6 +212,12 @@ def fetch_release_tags_for_repos(
 
 
 if __name__ == "__main__":
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from _dotenv import load_dotenv as _load_dotenv
+    _load_dotenv()
+
     # -------- CONFIG --------
     GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
@@ -225,9 +231,13 @@ if __name__ == "__main__":
         logging.error("GITHUB_TOKEN is empty. Set it in .env (GITHUB_TOKEN=...) or export it before running.")
         raise SystemExit(1)
 
-    PATH_CVE_MAP = "cve_fc_vcc_mapping.csv"
-    PATH_OUTPUT = "release_tags_export.csv"
-    LOG_FILE = "release_tags_extraction.log"
+    _D = _Path(__file__).resolve().parents[1] / "DATA_FINAL"
+    (_D / "sdlc").mkdir(parents=True, exist_ok=True)
+    (_D / "logs").mkdir(parents=True, exist_ok=True)
+
+    PATH_CVE_MAP = str(_D / "processed" / "cve_fc_vcc_mapping.csv")
+    PATH_OUTPUT  = str(_D / "sdlc" / "release_tags_export.csv")
+    LOG_FILE     = str(_D / "logs" / "release_tags_extraction.log")
 
     MAX_WORKERS = 2          # gentle on the API
     LIMIT_PER_REPO = None    # e.g. 200 for testing; None for all tags

@@ -1,31 +1,61 @@
 # main.py
 import os
+import sys
+import logging
+from pathlib import Path
+
 import pandas as pd
+
+from _dotenv import load_dotenv
 from data_structure import repo_columns, cve_cwe_commit_columns
 from vcc_extraction import get_vcc_url
 from repo_extraction import extract_repo_name_url, fetch_repo_info
 from fc_filter_ESC import map_commit_info, delete_outliers_by_msg, delete_outliers_by_vcc
 from utils import process_multiple_urls
-import logging
 
-# Set up the root logger
-logging.basicConfig(filename='..//log/running.log', level=logging.INFO,
-                    format='%(asctime)s %(name)s %(levelname)s %(message)s',
-                    datefmt='%m/%d/%Y %H:%M:%S')
+load_dotenv()
 
-# Adjust the logging level for specific libraries or modules
-logging.getLogger('pydriller').setLevel(logging.WARNING)
+# ---------------------------------------------------------------------------
+# Paths — script-location relative, OS-independent.
+# All inputs/outputs live under <project>/DATA_FINAL/.
+# ---------------------------------------------------------------------------
+ROOT      = Path(__file__).resolve().parents[1]
+DATA      = ROOT / "DATA_FINAL"
+RAW       = DATA / "raw"
+PROCESSED = DATA / "processed"
+LOGS      = DATA / "logs"
+
+PROCESSED.mkdir(parents=True, exist_ok=True)
+LOGS.mkdir(parents=True, exist_ok=True)
+
+# Root logger -> DATA_FINAL/logs/running.log
+logging.basicConfig(
+    filename=str(LOGS / "running.log"),
+    level=logging.INFO,
+    format="%(asctime)s %(name)s %(levelname)s %(message)s",
+    datefmt="%m/%d/%Y %H:%M:%S",
+)
+logging.getLogger("pydriller").setLevel(logging.WARNING)
+
 
 if __name__ == "__main__":
     parallel_max_workers = 30
-    github_token = os.environ['GITHUB_TOKEN']
+    # GITHUB_TOKEN is only required for step 1 (GitHub REST API for repo metadata).
+    # Steps 2 and 3 do not use the GitHub API.
+    github_token = os.getenv("GITHUB_TOKEN", "")
     step = 2
+
+    if step == 1 and not github_token:
+        sys.exit(
+            "GITHUB_TOKEN is not set. Step 1 hits the GitHub REST API; "
+            "export GITHUB_TOKEN=<your_pat> before running."
+        )
 
     if step == 1:
         """
         # Step1: Store info to Table: repository_info.
         """
-        df = pd.read_csv('../data/raw/filtered_cves.csv')
+        df = pd.read_csv(RAW / "filtered_cves.csv")
         df['repo_url'], df['repo_name'] = zip(*df['Reference URLs'].apply(extract_repo_name_url))
         # Create a new DataFrame to store unique repository URLs
         unique_repos_df = df.drop_duplicates(subset='repo_name')
@@ -36,7 +66,7 @@ if __name__ == "__main__":
         repo_info_df = pd.DataFrame(metadata_list, columns=repo_columns)
         repo_info_df['repo_url'] = repo_info_df['repo_url'].str.replace(r'^http:', 'https:', regex=True)
         repo_info_df = repo_info_df[(repo_info_df['repo_language'] == 'C') | (repo_info_df['repo_language'] == 'C++')]
-        repo_info_df.to_csv('..//data/processed/repository_info.csv', index=False)
+        repo_info_df.to_csv(PROCESSED / "repository_info.csv", index=False)
         logging.info(f"------------------------------------------------------------------------------")
         logging.info(f"Unique repository in total: {unique_repos_df.shape[0]}")
         logging.info(f"Unreachable repository url in total: {len(unreachable_url)}")
@@ -47,13 +77,13 @@ if __name__ == "__main__":
         """
         # Step2: Store all other info.
         """
-        df = pd.read_csv('..//data/processed/final_cves.csv')
+        df = pd.read_csv(RAW / "final_cves.csv")
         df[['repo_url', 'fc_hash']] = df['Reference URLs'].apply(process_multiple_urls)
         # Group by repo_url and aggregate fc_hash into a list of hashes
         repo_url_hash_df = df.groupby('repo_url')['fc_hash'].apply(
             lambda x: [hash_item for sublist in x for hash_item in sublist]).reset_index()
 
-        df1 = pd.read_csv('../data/processed/repository_info.csv')
+        df1 = pd.read_csv(PROCESSED / "repository_info.csv")
         value_repo_df = df1['repo_url'].tolist()
         repo_url_hash_df = repo_url_hash_df[repo_url_hash_df['repo_url'].isin(value_repo_df)]
         repo_url_hash_df['list_length'] = repo_url_hash_df['fc_hash'].apply(len)  # count the length of each row
@@ -66,9 +96,9 @@ if __name__ == "__main__":
         new_df = new_df.drop(columns=['Description', 'Reference URLs', 'Patch URL'])
         new_df = new_df.rename(columns={'CVE ID': 'cve_id', 'CWE ID': 'cwe_id'})
         new_df = new_df.explode('fc_hash')  # break to multi_row
-        df2 = pd.read_csv('..//data/processed/fc_vcc_hash.csv')
+        df2 = pd.read_csv(PROCESSED / "fc_vcc_hash.csv")
         result_df = pd.merge(new_df, df2, on='fc_hash', how='left')
-        result_df.to_csv('..//data/processed/cve_fc_vcc_mapping.csv', index=False)
+        result_df.to_csv(PROCESSED / "cve_fc_vcc_mapping.csv", index=False)
     # change this manually
     # if fc_hash == "curl-7_51_0-162-g3ab3c16":
     #     fc_hash = "3ab3c16db6a5674f53cf23d56512a405fde0b2c9"
@@ -79,21 +109,20 @@ if __name__ == "__main__":
         """
         # Step3: ESC (Eliminate Suspicious Commit), delete all noise data
         """
-        df1 = pd.read_csv('../data/processed/cve_fc_vcc_mapping.csv')
-        df2 = pd.read_csv('../data/processed/commit_info.csv')
+        df1 = pd.read_csv(PROCESSED / "cve_fc_vcc_mapping.csv")
+        df2 = pd.read_csv(PROCESSED / "commit_info.csv")
         df = map_commit_info(df1, df2)
         msg_outliers_df = df[df['msg'].apply(delete_outliers_by_msg)]
         msg_outliers_list = msg_outliers_df['hash'].tolist()
 
-        log_file_path = '..//log/running.log'
-        outliers_by_vcc_list = delete_outliers_by_vcc(log_file_path)
+        outliers_by_vcc_list = delete_outliers_by_vcc(str(LOGS / "running.log"))
 
         # If the FC belongs to more than one CWE type
         duplicates = df1.groupby('fc_hash')['cwe_id'].nunique()
         outliers_different_cwe_list = list(duplicates[duplicates > 1].index)
 
         # delete_outliers_by_count
-        function_df = pd.read_csv('../data/processed/function_info.csv')
+        function_df = pd.read_csv(PROCESSED / "function_info.csv")
         vulnerable_functions = function_df['hash'].value_counts()
         outliers_over_100funcs_list = vulnerable_functions[vulnerable_functions > 100].index.tolist()
 
@@ -108,22 +137,16 @@ if __name__ == "__main__":
         deleted_rows = df1[df1['fc_hash'].isin(all_outliers_list)]
         outliers_related_vcc_list = [item for sublist in deleted_rows['vcc_hash'].dropna().tolist() for item in sublist]
         mapping_filtered = df1[~df1['fc_hash'].isin(all_outliers_list)]
-        mapping_filtered.to_csv('..//data/processed/cve_fc_vcc_mapping.csv', index=False)
+        mapping_filtered.to_csv(PROCESSED / "cve_fc_vcc_mapping.csv", index=False)
 
         all_outliers_list = list(set(outliers_related_vcc_list + all_outliers_list))
         commit_filtered = df2[~df2['hash'].isin(all_outliers_list)]
-        commit_filtered.to_csv('..//data/processed/commit_info.csv', index=False)
+        commit_filtered.to_csv(PROCESSED / "commit_info.csv", index=False)
 
-        df3 = pd.read_csv('..//data/processed/file_info.csv')
+        df3 = pd.read_csv(PROCESSED / "file_info.csv")
         file_filtered = df3[~df3['hash'].isin(all_outliers_list)]
-        file_filtered.to_csv('..//data/processed/file_info.csv', index=False)
+        file_filtered.to_csv(PROCESSED / "file_info.csv", index=False)
 
-        df4 = pd.read_csv('..//data/processed/function_info.csv')
+        df4 = pd.read_csv(PROCESSED / "function_info.csv")
         function_filtered = df4[~df4['hash'].isin(all_outliers_list)]
-        function_filtered.to_csv('..//data/processed/function_info.csv', index=False)
-
-
-
-
-
-
+        function_filtered.to_csv(PROCESSED / "function_info.csv", index=False)

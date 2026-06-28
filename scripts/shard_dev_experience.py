@@ -3,8 +3,8 @@ shard_dev_experience.py — Shard the commit list for parallel developer experie
 
 Environment: conda activate icvulpp
 
-Reads: data_new/graph_ready_sampling_v2/commit_info.csv
-Writes: data_new/dev_experience_shards/shard_00_commits.csv ... shard_19_commits.csv
+Reads: DATA_FINAL/commit_info.csv
+Writes: DATA_FINAL/dev_exp/shards/shard_00_commits.csv ... shard_19_commits.csv
 
 Strategy: weighted bin-packing (greedy largest-first).
   - Repos are never split across shards (we need the full repo log in one place).
@@ -19,26 +19,17 @@ import collections
 import csv
 import os
 import sys
+from pathlib import Path
 
 csv.field_size_limit(sys.maxsize)
 
 # ---------------------------------------------------------------------------
-# Config
+# Config — script-location relative, OS-independent.
 # ---------------------------------------------------------------------------
-
-COMMIT_INFO = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "data_new",
-    "graph_ready_sampling_v2",
-    "commit_info.csv",
-)
-OUTPUT_DIR = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "data_new",
-    "dev_experience_shards",
-)
+_DATA       = Path(__file__).resolve().parents[1] / "DATA_FINAL"
+COMMIT_INFO = str(_DATA / "commit_info.csv")
+OUTPUT_DIR  = str(_DATA / "dev_exp" / "shards")
+Path(OUTPUT_DIR).mkdir(parents=True, exist_ok=True)
 N_SHARDS = 20
 WEIGHT_FLOOR = 100  # minimum weight per repo to account for clone+log overhead
 

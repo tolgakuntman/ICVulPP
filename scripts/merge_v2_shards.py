@@ -15,20 +15,22 @@ import os
 import sys
 import random
 import warnings
+from pathlib import Path
 import pandas as pd
 
 warnings.filterwarnings("ignore", category=pd.errors.DtypeWarning)
 
 # ---------------------------------------------------------------------------
-# Paths
+# Paths — script-location relative, OS-independent.
 # ---------------------------------------------------------------------------
-PROJECT_ROOT = "/Users/tolgakuntman/Desktop/groupt/master thesis/ICVul++"
-RUN_DIR      = os.path.join(PROJECT_ROOT, "data_new", "extraction_run_v2")
-SHARDS_DIR   = os.path.join(PROJECT_ROOT, "data_new", "extraction_shards_v2")
-MERGED_DIR   = os.path.join(RUN_DIR, "merged")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA         = PROJECT_ROOT / "DATA_FINAL"
+RUN_DIR      = DATA / "normals" / "extraction_run"
+SHARDS_DIR   = DATA / "normals" / "extraction_shards"
+MERGED_DIR   = RUN_DIR / "merged"
 NUM_JOBS     = 20
 
-os.makedirs(MERGED_DIR, exist_ok=True)
+MERGED_DIR.mkdir(parents=True, exist_ok=True)
 
 # ---------------------------------------------------------------------------
 # Column spec

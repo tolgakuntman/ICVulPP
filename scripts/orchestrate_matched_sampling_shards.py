@@ -273,11 +273,12 @@ def parse_args():
 def build_parser():
     root = Path(__file__).resolve().parents[1]
     thesis_root = root.parent / 'thesis'
+    data = root / 'DATA_FINAL'
     p = argparse.ArgumentParser(description='Shard and monitor matched-normal enumeration jobs')
     p.add_argument('--icvulpp-root', type=Path, default=root)
-    p.add_argument('--mapping-csv', type=Path, default=root / 'data/processed/cve_fc_vcc_mapping.csv')
+    p.add_argument('--mapping-csv', type=Path, default=data / 'processed' / 'cve_fc_vcc_mapping.csv')
     p.add_argument('--sampler-script', type=Path, default=thesis_root / 'scripts/sample_matched_normals.py')
-    p.add_argument('--repo-cache', type=Path, default=Path('/tmp/icvulpp_repo_cache'))
+    p.add_argument('--repo-cache', type=Path, default=data / 'repo_cache')
     p.add_argument('--run-root', type=Path, required=True)
     p.add_argument('--num-jobs', type=int, default=5)
     p.add_argument('--workers-per-job', type=int, default=3)

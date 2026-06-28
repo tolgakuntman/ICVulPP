@@ -26,8 +26,8 @@ if sys.stdout.encoding != "utf-8":
     sys.stdout = open(sys.stdout.fileno(), mode="w", encoding="utf-8", buffering=1)
 
 ROOT     = os.path.join(os.path.dirname(__file__), "..", "..")
-V2_DATA  = os.path.join(ROOT, "data_new", "graph_ready_sampling_v2")  # shipped data
-V2_OUT   = os.path.join(ROOT, "graph_ready_sampling_v2")              # encoding artifacts
+V2_DATA  = os.path.join(ROOT, "DATA_FINAL")  # shipped data
+V2_OUT   = os.path.join(ROOT, "DATA_FINAL")              # encoding artifacts
 HK_CSV   = os.path.join(V2_DATA, "hunk_info.csv")
 TEXT_OUT = os.path.join(V2_OUT,  "encodings", "text")
 CODE_OUT = os.path.join(V2_OUT,  "encodings", "code")

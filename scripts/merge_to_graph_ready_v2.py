@@ -37,41 +37,43 @@ Schema notes:
 import csv
 import os
 import sys
+from pathlib import Path
 import pandas as pd
 
 # Increase CSV field size limit for large code fields
 csv.field_size_limit(sys.maxsize)
 
 # ---------------------------------------------------------------------------
-# Paths
+# Paths — script-location relative, OS-independent.
 # ---------------------------------------------------------------------------
-BASE = "/Users/tolgakuntman/Desktop/groupt/master thesis/ICVul++"
-OUT_DIR = os.path.join(BASE, "data_new", "graph_ready_sampling_v2")
+BASE    = Path(__file__).resolve().parents[1]
+DATA    = BASE / "DATA_FINAL"
+OUT_DIR = str(DATA)                              # final tables go to DATA_FINAL/ root
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # VCC/FC sources
-VCCFC_COMMIT_INFO   = os.path.join(BASE, "data/graph_data/commit_info.csv")
-VCCFC_FUNCTION_INFO = os.path.join(BASE, "data_new/processed_v4_fixed/function_info_v4_merged.csv")
-VCCFC_HUNK_INFO     = os.path.join(BASE, "data_new/processed_v4_fixed/hunk_info_v4_merged.csv")
-VCCFC_FILE_INFO     = os.path.join(BASE, "data_new/processed_v4_fixed/file_info_v4_merged.csv")
-VCCFC_OWNERSHIP     = os.path.join(BASE, "data/graph_data/ownership_window.csv")
-VCCFC_COMMIT_AUTHOR = os.path.join(BASE, "data/graph_data/commit_author_clean.csv")
-VCCFC_DEV_INFO      = os.path.join(BASE, "data/graph_data/developer_info_clean.csv")
+VCCFC_COMMIT_INFO   = str(DATA / "graph_data" / "commit_info.csv")
+VCCFC_FUNCTION_INFO = str(DATA / "v4" / "function_info_v4_merged.csv")
+VCCFC_HUNK_INFO     = str(DATA / "v4" / "hunk_info_v4_merged.csv")
+VCCFC_FILE_INFO     = str(DATA / "v4" / "file_info_v4_merged.csv")
+VCCFC_OWNERSHIP     = str(DATA / "graph_data" / "ownership_window.csv")
+VCCFC_COMMIT_AUTHOR = str(DATA / "graph_data" / "commit_author_clean.csv")
+VCCFC_DEV_INFO      = str(DATA / "graph_data" / "developer_info_clean.csv")
 
 # Normal v2 merged sources
-V2_MERGED           = os.path.join(BASE, "data_new/extraction_run_v2/merged")
+V2_MERGED           = str(DATA / "normals" / "extraction_run" / "merged")
 V2_COMMIT_INFO      = os.path.join(V2_MERGED, "commit_info_normal_v2.csv")
 V2_FILE_INFO        = os.path.join(V2_MERGED, "file_info_normal_v2.csv")
 V2_OWNERSHIP        = os.path.join(V2_MERGED, "ownership_normal_v2.csv")
 
 # Normal v2 raw shards (for function_info and hunk_info — merged strips code cols)
-V2_SHARD_DIR        = os.path.join(BASE, "data_new/extraction_run_v2")
+V2_SHARD_DIR        = str(DATA / "normals" / "extraction_run")
 N_SHARDS            = 20
 
 # Normal v1 developer tables (partial coverage for v2)
-V1_COMMIT_AUTHOR    = os.path.join(BASE, "data/normal_commits_all/commit_author_normal.csv")
-V1_DEV_INFO_NEW     = os.path.join(BASE, "data/normal_commits_all/developer_info_normal_new.csv")
-DEV_INFO_FULL       = os.path.join(BASE, "data/graph_data/developer_info_full.csv")
+V1_COMMIT_AUTHOR    = str(DATA / "normals" / "all" / "commit_author_normal.csv")
+V1_DEV_INFO_NEW     = str(DATA / "normals" / "all" / "developer_info_normal_new.csv")
+DEV_INFO_FULL       = str(DATA / "graph_data" / "developer_info_full.csv")
 
 # ---------------------------------------------------------------------------
 # Summary tracking

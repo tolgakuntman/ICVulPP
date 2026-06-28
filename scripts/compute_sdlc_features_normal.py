@@ -3,13 +3,18 @@
 compute_sdlc_features_normal.py
 
 Compute commit-level SDLC features for normal commits using raw GitHub data
-in data/sdlc_raw/. Replicates the same logic used for VCC/FC commits in
+in DATA_FINAL/sdlc/. Replicates the same logic used for VCC/FC commits in
 metadata_fe.ipynb (pre-anchor window aggregation).
 
 Outputs:
-  data/normal_commits_all/commit_level_features_normal.csv
-  data/graph_data/final_commit_level_features_full.csv  (VCC/FC + normal merged)
+  DATA_FINAL/normals/all/commit_level_features_normal.csv
+  DATA_FINAL/graph_data/final_commit_level_features_full.csv  (VCC/FC + normal merged)
 """
+
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
 
 import pandas as pd
 import numpy as np
@@ -19,7 +24,7 @@ print("Loading data...", flush=True)
 
 # ── Normal commits ─────────────────────────────────────────────────────────
 normal = pd.read_csv(
-    'data/normal_commits_all/commit_info_normal_all.csv',
+    'DATA_FINAL/normals/all/commit_info_normal_all.csv',
     usecols=['hash', 'repo_url', 'author_date'],
     low_memory=False,
 )
@@ -32,7 +37,7 @@ print(f"  Normal commits: {len(normal):,}", flush=True)
 print("Loading raw SDLC data...", flush=True)
 
 issues_raw = pd.read_csv(
-    'data/sdlc_raw/issues_export.csv',
+    'DATA_FINAL/sdlc/issues_export.csv',
     usecols=['repository_id', 'issue_id', 'created_at', 'closed_at'],
     low_memory=False,
 )
@@ -42,7 +47,7 @@ issues_raw = issues_raw.dropna(subset=['created_at'])
 print(f"  Issues: {len(issues_raw):,}", flush=True)
 
 prs_raw = pd.read_csv(
-    'data/sdlc_raw/pr_export_v3.csv',
+    'DATA_FINAL/sdlc/pr_export_v3.csv',
     usecols=['repository_id', 'pr_id', 'created_at', 'closed_at'],
     low_memory=False,
 )
@@ -52,7 +57,7 @@ prs_raw = prs_raw.dropna(subset=['created_at'])
 print(f"  PRs: {len(prs_raw):,}", flush=True)
 
 tags_raw = pd.read_csv(
-    'data/sdlc_raw/release_tags_export.csv',
+    'DATA_FINAL/sdlc/release_tags_export.csv',
     usecols=['repository_id', 'tag_id', 'release_created_at'],
     low_memory=False,
 )
@@ -170,7 +175,7 @@ result['author_date'] = result['author_date'].astype(str)
 result['commit_type'] = 'normal'
 result['y_binary'] = 0
 
-out_path = 'data/normal_commits_all/commit_level_features_normal.csv'
+out_path = 'DATA_FINAL/normals/all/commit_level_features_normal.csv'
 result.to_csv(out_path, index=False)
 print(f"\n→ {out_path} ({len(result):,} rows)", flush=True)
 
@@ -186,7 +191,7 @@ print(f"  Tags   : {covered_t:,}/{len(result):,} ({100*covered_t/len(result):.1f
 
 # ── Merge with VCC/FC features → full table ────────────────────────────────
 print("\nMerging with VCC/FC features...", flush=True)
-vccfc = pd.read_csv('data/graph_data/final_commit_level_features.csv', low_memory=False)
+vccfc = pd.read_csv('DATA_FINAL/graph_data/final_commit_level_features.csv', low_memory=False)
 print(f"  VCC/FC features: {len(vccfc):,} rows")
 
 # Align columns — keep only columns present in both
@@ -198,7 +203,7 @@ if missing_in_normal:
         result[c] = np.nan
 
 full = pd.concat([vccfc, result[vccfc.columns]], ignore_index=True)
-full_path = 'data/graph_data/final_commit_level_features_full.csv'
+full_path = 'DATA_FINAL/graph_data/final_commit_level_features_full.csv'
 full.to_csv(full_path, index=False)
 print(f"→ {full_path} ({len(full):,} rows)")
 print("\nDone.")

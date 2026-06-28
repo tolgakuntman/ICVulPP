@@ -2,35 +2,40 @@
 """
 merge_normal_commits.py — Merge per-job normal commit extraction outputs.
 
-Reads per-job CSVs from data/normal_commits/ and produces merged files
+Reads per-job CSVs from DATA_FINAL/normals/main/ and produces merged files
 ready to append to the production tables:
 
   normal_commits.csv              → reference only (sampled hashes)
-  commit_info_normal.csv          → append to data/graph_data/commit_info.csv
-  file_info_normal.csv            → append to data_new/processed_v4_fixed/file_info_v4_merged.csv
-  function_info_normal.csv        → append to data_new/processed_v4_fixed/function_info_v4_merged.csv
-  ownership_normal.csv            → append to data/graph_data/ownership_window.csv
+  commit_info_normal.csv          → append to DATA_FINAL/graph_data/commit_info.csv
+  file_info_normal.csv            → append to DATA_FINAL/v4/file_info_v4_merged.csv
+  function_info_normal.csv        → append to DATA_FINAL/v4/function_info_v4_merged.csv
+  ownership_normal.csv            → append to DATA_FINAL/graph_data/ownership_window.csv
 
 Usage:
   python scripts/merge_normal_commits.py
   python scripts/merge_normal_commits.py --append   # also append to production tables
 """
 
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
+
 import argparse
 import os
 import pandas as pd
 
 PROD = {
-    'commits':   'data/graph_data/commit_info.csv',
-    'files':     'data_new/processed_v4_fixed/file_info_v4_merged.csv',
-    'functions': 'data_new/processed_v4_fixed/function_info_v4_merged.csv',
-    'ownership': 'data/graph_data/ownership_window.csv',
+    'commits':   'DATA_FINAL/graph_data/commit_info.csv',
+    'files':     'DATA_FINAL/v4/file_info_v4_merged.csv',
+    'functions': 'DATA_FINAL/v4/function_info_v4_merged.csv',
+    'ownership': 'DATA_FINAL/graph_data/ownership_window.csv',
 }
 
 
 def parse_args():
     p = argparse.ArgumentParser()
-    p.add_argument('--output-dir', default='data/normal_commits')
+    p.add_argument('--output-dir', default='DATA_FINAL/normals/main')
     p.add_argument('--num-jobs', type=int, default=5)
     p.add_argument('--append', action='store_true',
                    help='Also append merged rows to production tables')

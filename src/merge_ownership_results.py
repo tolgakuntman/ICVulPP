@@ -120,14 +120,16 @@ def main():
     parser = argparse.ArgumentParser(
         description="Merge ownership window results from SLURM job array"
     )
+    from pathlib import Path as _Path
+    _D = _Path(__file__).resolve().parents[1] / "DATA_FINAL"
     parser.add_argument(
         "--input-dir",
-        default="data/processed",
+        default=str(_D / "ownership"),
         help="Directory containing partial results"
     )
     parser.add_argument(
         "--output",
-        default="ownership_window.csv",
+        default=str(_D / "ownership" / "ownership_window.csv"),
         help="Output filename"
     )
     parser.add_argument(

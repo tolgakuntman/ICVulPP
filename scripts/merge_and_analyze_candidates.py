@@ -11,17 +11,21 @@ Usage: conda run -n icvul++ python scripts/merge_and_analyze_candidates.py
 import os
 import sys
 import glob
+from pathlib import Path
 import pandas as pd
 import numpy as np
 
 # ---------------------------------------------------------------------------
-# Paths
+# Paths — script-location relative, OS-independent.
 # ---------------------------------------------------------------------------
-BASE = "/Users/tolgakuntman/Desktop/groupt/master thesis/ICVul++"
-MAC_GLOB = os.path.join(BASE, "data_new/sampling_v2_jobs/run_20260403/job_*/candidates_raw.csv")
-VSC_GLOB = os.path.join(BASE, "data_new/vsc_run/job_*/candidates_raw.csv")
-OUTPUT    = os.path.join(BASE, "data_new/sampling_v2_jobs/candidates_merged.csv")
-COMMIT_INFO = os.path.join(BASE, "data/graph_data/commit_info_full.csv")
+BASE = Path(__file__).resolve().parents[1]
+DATA = BASE / "DATA_FINAL"
+SAMPLING_DIR = DATA / "normals" / "sampling_jobs"
+MAC_GLOB = str(SAMPLING_DIR / "mac_run" / "job_*" / "candidates_raw.csv")
+VSC_GLOB = str(SAMPLING_DIR / "vsc_run" / "job_*" / "candidates_raw.csv")
+OUTPUT      = str(SAMPLING_DIR / "candidates_merged.csv")
+COMMIT_INFO = str(DATA / "graph_data" / "commit_info_full.csv")
+SAMPLING_DIR.mkdir(parents=True, exist_ok=True)
 
 MATCH_FEATS = [
     "loc_changed",

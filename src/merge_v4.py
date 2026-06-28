@@ -1,18 +1,22 @@
 #!/usr/bin/env python3
 """
 Merge all v4 chunk CSVs into three final files:
-  data_new/processed_v4/file_info_v4_merged.csv
-  data_new/processed_v4/function_info_v4_merged.csv
-  data_new/processed_v4/hunk_info_v4_merged.csv
+  DATA_FINAL/v4/file_info_v4_merged.csv
+  DATA_FINAL/v4/function_info_v4_merged.csv
+  DATA_FINAL/v4/hunk_info_v4_merged.csv
 
 Usage:
-  python src/merge_v4.py [--output-dir data_new/processed_v4]
+  python src/merge_v4.py [--output-dir DATA_FINAL/v4]
 """
 import argparse
 import glob
 import os
 import sys
+from pathlib import Path
+
 import pandas as pd
+
+DEFAULT_OUTPUT_DIR = str(Path(__file__).resolve().parents[1] / "DATA_FINAL" / "v4")
 
 def merge_chunks(output_dir: str, dry_run: bool = False):
     types = ['file_info', 'function_info', 'hunk_info']
@@ -68,9 +72,9 @@ def merge_chunks(output_dir: str, dry_run: bool = False):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--output-dir', default='data_new/processed_v4')
+    p.add_argument('--output-dir', default=DEFAULT_OUTPUT_DIR)
     p.add_argument('--dry-run', action='store_true')
     args = p.parse_args()
 
-    os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    os.makedirs(args.output_dir, exist_ok=True)
     merge_chunks(args.output_dir, dry_run=args.dry_run)

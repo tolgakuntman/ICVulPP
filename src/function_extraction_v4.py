@@ -2208,10 +2208,12 @@ def parse_args():
     p = argparse.ArgumentParser(
         description="FC-anchored function/file/hunk extraction v4 (VCC own change type)"
     )
-    p.add_argument('--data-file', default='data/processed/cve_fc_vcc_mapping.csv')
-    p.add_argument('--output-dir', default='data_new/processed_v4')
-    p.add_argument('--log-dir', default='logs')
-    p.add_argument('--repo-cache', default='/tmp/icvulpp_repo_cache')
+    _ROOT = Path(__file__).resolve().parents[1]
+    _DATA = _ROOT / 'DATA_FINAL'
+    p.add_argument('--data-file', default=str(_DATA / 'processed' / 'cve_fc_vcc_mapping.csv'))
+    p.add_argument('--output-dir', default=str(_DATA / 'v4'))
+    p.add_argument('--log-dir',    default=str(_DATA / 'logs'))
+    p.add_argument('--repo-cache', default=str(_DATA / 'repo_cache'))
     p.add_argument('--repo-url', help='Filter to a single repo URL (smoke test / debug)')
     p.add_argument('--limit-pairs', type=int, default=0,
                    help='Limit (fc,vcc) pairs processed (0=all)')

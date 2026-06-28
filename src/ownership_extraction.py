@@ -1177,34 +1177,36 @@ Examples:
         """
     )
     
+    from pathlib import Path as _Path
+    _D = _Path(__file__).resolve().parents[1] / "DATA_FINAL"
     parser.add_argument(
         "--file-info",
-        default="data_new/processed/file_info.csv",
+        default=str(_D / "processed" / "file_info.csv"),
         help="Path to file_info.csv (supports both old and new schema)"
     )
     parser.add_argument(
         "--commit-info",
-        default="data/processed/commit_info.csv",
+        default=str(_D / "processed" / "commit_info.csv"),
         help="Path to commit_info.csv"
     )
     parser.add_argument(
         "--cve-mapping",
-        default="data/processed/cve_fc_vcc_mapping.csv",
+        default=str(_D / "processed" / "cve_fc_vcc_mapping.csv"),
         help="Path to cve_fc_vcc_mapping.csv"
     )
     parser.add_argument(
         "--output-dir",
-        default="data/processed",
+        default=str(_D / "ownership"),
         help="Output directory"
     )
     parser.add_argument(
         "--temp-dir",
-        default="/tmp/ownership_extraction",
+        default=str(_D / "repo_cache" / "ownership"),
         help="Temp directory for repo clones"
     )
     parser.add_argument(
         "--log-dir",
-        default="log",
+        default=str(_D / "logs"),
         help="Log directory"
     )
     parser.add_argument(

@@ -284,11 +284,21 @@ def fetch_prs_for_repos(
 
 
 if __name__ == "__main__":
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from _dotenv import load_dotenv as _load_dotenv
+    _load_dotenv()
+
     GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
-    PATH_CVE_MAP = "cve_fc_vcc_mapping.csv"
-    PATH_OUTPUT = "pr_export_v3.csv"
-    LOG_FILE = "pr_extraction_v3.log"
+    _D = _Path(__file__).resolve().parents[1] / "DATA_FINAL"
+    (_D / "sdlc").mkdir(parents=True, exist_ok=True)
+    (_D / "logs").mkdir(parents=True, exist_ok=True)
+
+    PATH_CVE_MAP = str(_D / "processed" / "cve_fc_vcc_mapping.csv")
+    PATH_OUTPUT  = str(_D / "sdlc" / "pr_export_v3.csv")
+    LOG_FILE     = str(_D / "logs" / "pr_extraction_v3.log")
 
     # global date range
     OVERALL_SINCE = date(2008, 1, 1)

@@ -42,11 +42,14 @@ import time
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
 import pandas as pd
 from git import Repo
 from pydriller import Repository as PyDrillerRepo
+
+_DATA = Path(__file__).resolve().parents[1] / "DATA_FINAL"
 
 # ---------------------------------------------------------------------------
 # Constants (same as v1)
@@ -851,10 +854,10 @@ def parse_args() -> argparse.Namespace:
     )
     p.add_argument('--job-id', type=int, required=True)
     p.add_argument('--num-jobs', type=int, default=5)
-    p.add_argument('--mapping-csv', default='data/processed/cve_fc_vcc_mapping.csv')
-    p.add_argument('--output-dir', default='data/normal_commits_v2')
-    p.add_argument('--repo-cache', default='/tmp/repo_cache')
-    p.add_argument('--log-dir', default='logs')
+    p.add_argument('--mapping-csv', default=str(_DATA / 'processed' / 'cve_fc_vcc_mapping.csv'))
+    p.add_argument('--output-dir', default=str(_DATA / 'normals' / 'extraction_shards'))
+    p.add_argument('--repo-cache', default=str(_DATA / 'repo_cache'))
+    p.add_argument('--log-dir',    default=str(_DATA / 'logs'))
     p.add_argument('--ratio', type=int, default=RATIO)
     p.add_argument('--workers', type=int, default=1)
     p.add_argument('--ownership-workers', type=int, default=1)

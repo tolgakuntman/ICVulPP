@@ -8,6 +8,7 @@ dependencies:
   - git
   - pandas
   - numpy
+  - scikit-learn
   - tqdm
   - requests
   - pyyaml
@@ -23,17 +24,27 @@ dependencies:
   - tldextract
   - seaborn
   - pip:
+      # GitHub / git
       - PyGithub
       - gitpython
       - pydriller
+      # Code analysis
       - nvdlib
       - lizard
       - radon
       - tree_sitter
       - pygments
       - aiohttp
-      - torch==2.6.0+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
-      - torchvision==0.21.0+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
-      - torchaudio==2.6.0+cu124 --extra-index-url https://download.pytorch.org/whl/cu124
+      # Torch + transformers. Plain (no +cuXYZ) so pip picks the right wheel per
+      # platform — CPU/MPS on macOS, CPU on plain Linux. Linux + NVIDIA users
+      # who want CUDA acceleration can override after env creation:
+      #
+      #   pip install --upgrade --force-reinstall \
+      #       torch torchvision torchaudio \
+      #       --extra-index-url https://download.pytorch.org/whl/cu124
+      #
+      - torch
+      - torchvision
+      - torchaudio
       - sentence-transformers
       - transformers

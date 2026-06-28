@@ -12,10 +12,15 @@ Uses the same logic as src/developer_extraction.py:
   - first_seen_at: earliest author or committer date
 
 Outputs:
-  data/normal_commits_all/developer_info_normal_new.csv  (new devs only)
-  data/graph_data/developer_info_full.csv                (existing + new merged)
-  data/graph_data/commit_author_full.csv                 (if not already present)
+  DATA_FINAL/normals/all/developer_info_normal_new.csv  (new devs only)
+  DATA_FINAL/graph_data/developer_info_full.csv                (existing + new merged)
+  DATA_FINAL/graph_data/commit_author_full.csv                 (if not already present)
 """
+
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
 
 import re
 import pandas as pd
@@ -37,7 +42,7 @@ def extract_email(s):
 
 print("Loading commit_info_normal_all...", flush=True)
 normal = pd.read_csv(
-    'data/normal_commits_all/commit_info_normal_all.csv',
+    'DATA_FINAL/normals/all/commit_info_normal_all.csv',
     usecols=['hash', 'author', 'committer', 'author_date', 'committer_date'],
     low_memory=False,
 )
@@ -50,7 +55,7 @@ normal['committer_date']  = pd.to_datetime(normal['committer_date'], utc=True, e
 
 # Load existing known developers
 print("Loading developer_info_clean...", flush=True)
-existing = pd.read_csv('data/graph_data/developer_info_clean.csv', low_memory=False)
+existing = pd.read_csv('DATA_FINAL/graph_data/developer_info_clean.csv', low_memory=False)
 known_devs = set(existing['dev_id'].dropna().str.lower())
 print(f"  {len(known_devs):,} known developers", flush=True)
 
@@ -109,7 +114,7 @@ new_devs_df = pd.DataFrame(rows)
 print(f"\nNew developers: {len(new_devs_df):,}", flush=True)
 
 # Save new-devs-only file
-out_path = 'data/normal_commits_all/developer_info_normal_new.csv'
+out_path = 'DATA_FINAL/normals/all/developer_info_normal_new.csv'
 new_devs_df.to_csv(out_path, index=False)
 print(f"→ {out_path}", flush=True)
 
@@ -120,7 +125,7 @@ for col in existing.columns:
         new_devs_df[col] = np.nan
 
 full = pd.concat([existing, new_devs_df[existing.columns]], ignore_index=True)
-full_path = 'data/graph_data/developer_info_full.csv'
+full_path = 'DATA_FINAL/graph_data/developer_info_full.csv'
 full.to_csv(full_path, index=False)
 print(f"→ {full_path} ({len(full):,} rows: {len(existing):,} existing + {len(new_devs_df):,} new)", flush=True)
 

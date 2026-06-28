@@ -7,9 +7,14 @@ Extracts author/committer emails from commit_info and maps to dev_ids
 from developer_info_clean.csv.
 
 Outputs:
-  data/normal_commits_all/commit_author_normal.csv
-  data/graph_data/commit_author_full.csv  (existing + normal merged)
+  DATA_FINAL/normals/all/commit_author_normal.csv
+  DATA_FINAL/graph_data/commit_author_full.csv  (existing + normal merged)
 """
+
+# Anchor CWD to project root so all 'DATA_FINAL/...' relative paths resolve consistently.
+import os as _os
+from pathlib import Path as _Path
+_os.chdir(_Path(__file__).resolve().parents[1])
 
 import re
 import pandas as pd
@@ -30,7 +35,7 @@ def extract_email(s):
 
 print("Loading commit_info_normal_all...", flush=True)
 normal = pd.read_csv(
-    'data/normal_commits_all/commit_info_normal_all.csv',
+    'DATA_FINAL/normals/all/commit_info_normal_all.csv',
     usecols=['hash', 'author', 'committer'],
     low_memory=False,
 )
@@ -63,21 +68,21 @@ merged = merged[['hash', 'role', 'dev_id']].rename(columns={'hash': 'commit_hash
 print(f"  Author rows: {len(merged):,}", flush=True)
 
 # Check overlap with existing developer_info_clean
-devs = pd.read_csv('data/graph_data/developer_info_clean.csv', usecols=['dev_id'], low_memory=False)
+devs = pd.read_csv('DATA_FINAL/graph_data/developer_info_clean.csv', usecols=['dev_id'], low_memory=False)
 known_devs = set(devs['dev_id'].dropna().str.lower())
 new_devs = set(merged['dev_id'].dropna().str.lower()) - known_devs
 print(f"  Known devs matched: {len(set(merged['dev_id'].str.lower()) & known_devs):,}", flush=True)
 print(f"  New devs (not in developer_info_clean): {len(new_devs):,}", flush=True)
 
-out_path = 'data/normal_commits_all/commit_author_normal.csv'
+out_path = 'DATA_FINAL/normals/all/commit_author_normal.csv'
 merged.to_csv(out_path, index=False)
 print(f"→ {out_path} ({len(merged):,} rows)", flush=True)
 
 # Merge with existing commit_author_clean
-existing = pd.read_csv('data/graph_data/commit_author_clean.csv', low_memory=False)
+existing = pd.read_csv('DATA_FINAL/graph_data/commit_author_clean.csv', low_memory=False)
 print(f"\nExisting commit_author_clean: {len(existing):,} rows", flush=True)
 full = pd.concat([existing, merged], ignore_index=True).drop_duplicates()
-full_path = 'data/graph_data/commit_author_full.csv'
+full_path = 'DATA_FINAL/graph_data/commit_author_full.csv'
 full.to_csv(full_path, index=False)
 print(f"→ {full_path} ({len(full):,} rows)", flush=True)
 print("Done.")

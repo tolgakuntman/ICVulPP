@@ -288,7 +288,13 @@ def fetch_issues_for_repos(
 
 
 if __name__ == "__main__":
-    #  CONFIG 
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parent))
+    from _dotenv import load_dotenv as _load_dotenv
+    _load_dotenv()
+
+    #  CONFIG
     GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
     if not GITHUB_TOKEN:
@@ -301,9 +307,13 @@ if __name__ == "__main__":
         logging.error("GITHUB_TOKEN is empty. Set it in .env (GITHUB_TOKEN=...) or export it before running.")
         raise SystemExit(1)
 
-    PATH_CVE_MAP = "cve_fc_vcc_mapping.csv"
-    PATH_OUTPUT = "issues_export.csv"
-    LOG_FILE = "issues_extraction.log"
+    _D = _Path(__file__).resolve().parents[1] / "DATA_FINAL"
+    (_D / "sdlc").mkdir(parents=True, exist_ok=True)
+    (_D / "logs").mkdir(parents=True, exist_ok=True)
+
+    PATH_CVE_MAP = str(_D / "processed" / "cve_fc_vcc_mapping.csv")
+    PATH_OUTPUT  = str(_D / "sdlc" / "issues_export.csv")
+    LOG_FILE     = str(_D / "logs" / "issues_extraction.log")
 
     MAX_WORKERS = 1  # keep at 1–2 for Search API
 

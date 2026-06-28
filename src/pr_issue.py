@@ -4,11 +4,12 @@ import pandas as pd
 from pathlib import Path
 
 # ----------------------------
-# Config
+# Config — script-location relative, OS-independent.
 # ----------------------------
-PR_CSV = Path("pr_info.csv")          
-ISSUE_CSV = Path("issue_info.csv")    
-SQLITE_DB = Path("graph_links.sqlite")
+_DATA = Path(__file__).resolve().parents[1] / "DATA_FINAL"
+PR_CSV    = _DATA / "sdlc_filtered" / "pull_request_info_v4.csv"
+ISSUE_CSV = _DATA / "sdlc_filtered" / "issue_info_v4.csv"
+SQLITE_DB = _DATA / "sdlc_filtered" / "graph_links.sqlite"
 CHUNKSIZE_ISSUE = 200_000
 CHUNKSIZE_PR = 100_000
 
@@ -335,7 +336,7 @@ print("Done. Final link count:", cur.execute("SELECT COUNT(*) FROM pr_issue").fe
 # ----------------------------
 # 4) Export pr_issue to CSV
 # ----------------------------
-OUT_CSV = Path("pr_issue.csv")
+OUT_CSV = _DATA / "sdlc_filtered" / "pr_issue.csv"
 print("Exporting pr_issue to:", OUT_CSV)
 
 # Stream export in chunks to avoid large memory use

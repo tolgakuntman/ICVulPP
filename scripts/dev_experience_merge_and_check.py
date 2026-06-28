@@ -10,12 +10,15 @@ import csv
 import os
 import sys
 from collections import defaultdict
+from pathlib import Path
 
-BASE = "/Users/tolgakuntman/Desktop/groupt/master thesis/ICVul++"
-DEV_EXP_RUN = os.path.join(BASE, "data_new/dev_experience_run")
-GRAPH_READY = os.path.join(BASE, "data_new/graph_ready_sampling_v2")
-OWNERSHIP_CSV = os.path.join(GRAPH_READY, "ownership.csv")
-NUM_SHARDS = 20
+# Paths — script-location relative, OS-independent.
+BASE          = Path(__file__).resolve().parents[1]
+DATA          = BASE / "DATA_FINAL"
+DEV_EXP_RUN   = str(DATA / "dev_exp" / "jobs")
+GRAPH_READY   = str(DATA)
+OWNERSHIP_CSV = str(DATA / "ownership.csv")
+NUM_SHARDS    = 20
 
 # ─────────────────────────────────────────────
 # STEP 1: Load all dev_experience shards

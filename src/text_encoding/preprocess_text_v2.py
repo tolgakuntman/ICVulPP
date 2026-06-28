@@ -25,10 +25,10 @@ if sys.stdout.encoding != "utf-8":
     sys.stdout = open(sys.stdout.fileno(), mode="w", encoding="utf-8", buffering=1)
 
 ROOT    = os.path.join(os.path.dirname(__file__), "..", "..")
-V2_DATA = os.path.join(ROOT, "data_new", "graph_ready_sampling_v2")  # shipped data files
-V2_OUT  = os.path.join(ROOT, "graph_ready_sampling_v2")              # encoding/feature artifacts
+V2_DATA = os.path.join(ROOT, "DATA_FINAL")  # shipped data files
+V2_OUT  = os.path.join(ROOT, "DATA_FINAL")              # encoding/feature artifacts
 OUT     = os.path.join(V2_OUT, "encodings", "text", "processed")
-DATA    = os.path.join(ROOT, "data_new")
+DATA    = os.path.join(ROOT, "DATA_FINAL", "processed")
 os.makedirs(OUT, exist_ok=True)
 
 report_lines = []
